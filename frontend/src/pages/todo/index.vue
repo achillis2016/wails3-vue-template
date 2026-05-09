@@ -103,13 +103,10 @@ onMounted(fetchList);
   margin: 0 auto;
 }
 
-h2 {
-  font-size: 1.5rem;
-  margin-bottom: 0.25rem;
-}
+h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
 
 .subtitle {
-  color: #6b7b8d;
+  color: var(--text-muted);
   font-size: 0.85rem;
   margin-bottom: 1.5rem;
 }
@@ -122,41 +119,38 @@ h2 {
 
 .input {
   flex: 1;
-  border: 1px solid #2d3a4a;
+  border: 1px solid var(--border);
   border-radius: 6px;
   outline: none;
   height: 36px;
-  line-height: 36px;
   padding: 0 12px;
-  color: #fff;
-  background-color: #15202b;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
   font-size: 0.9rem;
+  transition: border-color 0.15s;
 }
 
-.input:focus {
-  border-color: #3b82f6;
-}
+.input:focus { border-color: var(--accent); }
 
 .btn-add {
   height: 36px;
   padding: 0 16px;
   border: none;
   border-radius: 6px;
-  background-color: #3b82f6;
+  background-color: var(--accent);
   color: #fff;
   font-size: 0.9rem;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.15s;
 }
 
-.btn-add:hover {
-  background-color: #2563eb;
-}
+.btn-add:hover { background-color: var(--accent-hover); }
 
 .loading,
 .empty {
   text-align: center;
-  color: #6b7b8d;
+  color: var(--text-muted);
   padding: 2rem 0;
 }
 
@@ -172,31 +166,29 @@ h2 {
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 0.75rem;
-  background-color: #15202b;
+  background-color: var(--bg-secondary);
   border-radius: 6px;
-  border: 1px solid #2d3a4a;
+  border: 1px solid var(--border);
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .todo-list li.done .title {
   text-decoration: line-through;
-  color: #4a5568;
+  color: var(--text-muted);
 }
 
 .checkbox {
   width: 16px;
   height: 16px;
   cursor: pointer;
-  accent-color: #3b82f6;
+  accent-color: var(--accent);
 }
 
-.title {
-  flex: 1;
-  font-size: 0.9rem;
-}
+.title { flex: 1; font-size: 0.9rem; }
 
 .time {
   font-size: 0.75rem;
-  color: #4a5568;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -205,13 +197,14 @@ h2 {
   border: none;
   border-radius: 4px;
   background-color: transparent;
-  color: #6b7b8d;
+  color: var(--text-muted);
   font-size: 0.8rem;
   cursor: pointer;
+  transition: all 0.15s;
 }
 
 .btn-del:hover {
-  background-color: #2d1f1f;
-  color: #ef4444;
+  background-color: var(--danger-bg);
+  color: var(--danger);
 }
 </style>

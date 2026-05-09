@@ -87,7 +87,6 @@ const handleKeydown = (e: KeyboardEvent) => {
   margin: 0 auto;
 }
 
-/* ── Hero ── */
 .hero {
   text-align: center;
   margin-bottom: 2rem;
@@ -96,21 +95,20 @@ const handleKeydown = (e: KeyboardEvent) => {
 .hero h1 {
   font-size: 2.4rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-primary);
   margin: 0 0 0.3rem;
 }
 
 .hero .accent {
-  color: #3b82f6;
+  color: var(--accent);
 }
 
 .hero .subtitle {
-  color: #6b7b8d;
+  color: var(--text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
 
-/* ── Grid ── */
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -119,17 +117,15 @@ const handleKeydown = (e: KeyboardEvent) => {
 }
 
 @media (max-width: 560px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+  .grid { grid-template-columns: 1fr; }
 }
 
-/* ── Card ── */
 .card {
-  background: #15202b;
-  border: 1px solid #2d3a4a;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1.5rem;
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .card-header {
@@ -139,52 +135,44 @@ const handleKeydown = (e: KeyboardEvent) => {
   margin-bottom: 0.4rem;
 }
 
-.card-icon {
-  font-size: 1.2rem;
-}
+.card-icon { font-size: 1.2rem; }
 
 .card-header h3 {
   font-size: 1rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .card-desc {
   font-size: 0.8rem;
-  color: #5a6a7a;
+  color: var(--text-muted);
   margin: 0 0 1rem;
 }
 
-/* ── Greet card ── */
-.input-row {
-  display: flex;
-  gap: 0.5rem;
-}
+.input-row { display: flex; gap: 0.5rem; }
 
 .input {
   flex: 1;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #2d3a4a;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #0d1520;
-  color: #e2e8f0;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-size: 0.85rem;
   outline: none;
   transition: border-color 0.15s;
 }
 
-.input:focus {
-  border-color: #3b82f6;
-}
+.input:focus { border-color: var(--accent); }
 
 .btn-primary {
   height: 36px;
   padding: 0 16px;
   border: none;
   border-radius: 6px;
-  background: #3b82f6;
+  background: var(--accent);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 500;
@@ -192,21 +180,15 @@ const handleKeydown = (e: KeyboardEvent) => {
   transition: background 0.15s;
 }
 
-.btn-primary:hover {
-  background: #2563eb;
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .result {
   margin-top: 0.75rem;
   padding: 0.5rem 0.75rem;
-  background: #0d1520;
+  background: var(--bg-tertiary);
   border-radius: 6px;
-  color: #64b5f6;
+  color: var(--accent);
   font-size: 0.9rem;
   font-weight: 500;
   animation: fadeIn 0.25s ease;
@@ -217,11 +199,10 @@ const handleKeydown = (e: KeyboardEvent) => {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Counter card ── */
 .counter-display {
   font-size: 3rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text-primary);
   text-align: center;
   font-variant-numeric: tabular-nums;
   margin: 0.25rem 0;
@@ -236,10 +217,10 @@ const handleKeydown = (e: KeyboardEvent) => {
 .btn-circle {
   width: 36px;
   height: 36px;
-  border: 1px solid #2d3a4a;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: #0d1520;
-  color: #e2e8f0;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-size: 1.1rem;
   cursor: pointer;
   display: flex;
@@ -249,11 +230,10 @@ const handleKeydown = (e: KeyboardEvent) => {
 }
 
 .btn-circle:hover {
-  border-color: #3b82f6;
-  background: #1a2535;
+  border-color: var(--accent);
+  background: var(--bg-hover);
 }
 
-/* ── Tech tags ── */
 .tech-tags {
   display: flex;
   flex-wrap: wrap;
@@ -264,9 +244,9 @@ const handleKeydown = (e: KeyboardEvent) => {
 .tag {
   padding: 0.3rem 0.75rem;
   border-radius: 20px;
-  background: #15202b;
-  border: 1px solid #2d3a4a;
-  color: #8899aa;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
 }

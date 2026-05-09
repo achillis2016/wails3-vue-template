@@ -1,4 +1,8 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useThemeStore } from './stores/theme';
+
+const theme = useThemeStore();
+</script>
 
 <template>
   <div class="layout">
@@ -6,6 +10,9 @@
       <div class="logo-area">
         <img src="/wails.png" class="logo" alt="Wails logo" />
         <span class="app-name">demo01</span>
+        <button class="theme-btn" :title="theme.isDark ? '切换日间模式' : '切换夜间模式'" @click="theme.toggle">
+          {{ theme.isDark ? '☀️' : '🌙' }}
+        </button>
       </div>
       <nav class="nav">
         <router-link to="/">Home</router-link>
@@ -32,8 +39,9 @@ body {
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  background-color: #1b2636;
-  color: rgba(255, 255, 255, 0.87);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 .layout {
@@ -45,20 +53,22 @@ body {
 .sidebar {
   width: 200px;
   min-width: 200px;
-  background-color: #15202b;
+  background-color: var(--bg-secondary);
   padding: 1.5rem 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #2d3a4a;
+  border-right: 1px solid var(--border);
+  transition: background-color 0.3s, border-color 0.3s;
 }
 
 .logo-area {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 1.25rem 1.25rem;
-  border-bottom: 1px solid #2d3a4a;
+  padding: 0 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 1rem;
+  transition: border-color 0.3s;
 }
 
 .logo {
@@ -69,6 +79,25 @@ body {
 .app-name {
   font-size: 1.1rem;
   font-weight: 600;
+  flex: 1;
+}
+
+.theme-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: border-color 0.3s;
+}
+
+.theme-btn:hover {
+  border-color: var(--accent);
 }
 
 .nav {
@@ -81,7 +110,7 @@ body {
 .nav a {
   display: block;
   padding: 0.6rem 0.75rem;
-  color: #8899aa;
+  color: var(--text-secondary);
   text-decoration: none;
   border-radius: 6px;
   font-size: 0.9rem;
@@ -89,13 +118,13 @@ body {
 }
 
 .nav a:hover {
-  background-color: #1e2d3d;
-  color: #fff;
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .nav a.router-link-exact-active {
-  background-color: #1a3a5c;
-  color: #64b5f6;
+  background-color: var(--accent-light);
+  color: var(--accent);
 }
 
 .main {
