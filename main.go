@@ -19,13 +19,11 @@ import (
 	"demo01/utils"
 )
 
-// Wails uses Go's `embed` package to embed the frontend files into the binary.
-// Any files in the frontend/dist folder will be embedded into the binary and
-// made available to the frontend.
-// See https://pkg.go.dev/embed for more information.
-
 //go:embed all:frontend/dist
 var assets embed.FS
+
+//go:embed build/appicon.png
+var trayIcon []byte
 
 func init() {
 	// Register a custom event whose associated data type is string.
@@ -81,14 +79,14 @@ func main() {
 		URL:              "/",
 	})
 
-	// 拦截窗口关闭，发送确认事件到前端
+	// 拦截窗口关闭，隐藏到托盘
 	var closeConfirmed bool
 	win.RegisterHook(wailsEvents.Common.WindowClosing, func(event *application.WindowEvent) {
 		if closeConfirmed {
 			return
 		}
 		event.Cancel()
-		app.Event.Emit(events.ConfirmClose, "")
+		win.Hide()
 	})
 
 	// 前端确认关闭后，设置标志并真正关闭
@@ -96,6 +94,33 @@ func main() {
 		closeConfirmed = true
 		win.Close()
 	})
+
+	// 创建系统托盘
+	tray := app.SystemTray.New()
+	tray.SetTooltip("demo01")
+	tray.SetIcon(trayIcon)
+
+	// 双击托盘图标 → 切换窗口显示/隐藏
+	tray.OnDoubleClick(func() {
+		if win.IsVisible() {
+			win.Hide()
+		} else {
+			win.Center()
+			win.Show()
+		}
+	})
+
+	// 右击托盘菜单
+	menu := application.NewMenu()
+	menu.Add("显示界面").OnClick(func(ctx *application.Context) {
+		win.Center()
+		win.Show()
+	})
+	menu.AddSeparator()
+	menu.Add("退出").OnClick(func(ctx *application.Context) {
+		app.Event.Emit(events.ConfirmClose, "")
+	})
+	tray.SetMenu(menu)
 
 	// Create a goroutine that emits an event containing the current time every second.
 	// The frontend can listen to this event and update the UI accordingly.
