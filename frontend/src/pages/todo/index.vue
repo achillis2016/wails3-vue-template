@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { TodoService } from '@bindings/demo01/services/todo';
-
-interface Todo {
-  id: number;
-  title: string;
-  done: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
+import { todoApi } from '@/api';
+import type { Todo } from '@bindings/demo01/model';
 
 const todos = ref<Todo[]>([]);
 const newTitle = ref('');
@@ -25,9 +18,9 @@ const showError = (msg: string) => {
 const fetchList = async () => {
   loading.value = true;
   try {
-    todos.value = (await TodoService.List()) as Todo[];
+    todos.value = await todoApi.list();
   } catch (err) {
-    showError(String(err));
+    showError((err as Error).message);
   } finally {
     loading.value = false;
   }
@@ -40,29 +33,29 @@ const addTodo = async () => {
     return;
   }
   try {
-    await TodoService.Add(title);
+    await todoApi.add(title);
     newTitle.value = '';
     await fetchList();
   } catch (err) {
-    showError(String(err));
+    showError((err as Error).message);
   }
 };
 
 const toggleTodo = async (id: number) => {
   try {
-    await TodoService.Toggle(id);
+    await todoApi.toggle(id);
     await fetchList();
   } catch (err) {
-    showError(String(err));
+    showError((err as Error).message);
   }
 };
 
 const deleteTodo = async (id: number) => {
   try {
-    await TodoService.Delete(id);
+    await todoApi.delete(id);
     await fetchList();
   } catch (err) {
-    showError(String(err));
+    showError((err as Error).message);
   }
 };
 
