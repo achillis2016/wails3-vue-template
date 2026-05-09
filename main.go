@@ -9,7 +9,9 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"demo01/events"
+	"demo01/repository"
 	"demo01/services/greet"
+	"demo01/services/todo"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -37,11 +39,15 @@ func main() {
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
 	// 'Bind' is a list of Go struct instances. The frontend has access to the methods of these instances.
 	// 'Mac' options tailor the application when running an macOS.
+	// 初始化数据库
+	repository.InitDB()
+
 	app := application.New(application.Options{
 		Name:        "demo01",
 		Description: "A demo of using raw HTML & CSS",
 		Services: []application.Service{
 			application.NewService(&greet.GreetService{}),
+			application.NewService(&todo.TodoService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -57,7 +63,9 @@ func main() {
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Window 1",
+		Title:  "demo01",
+			Width:  1000,
+			Height: 680,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,

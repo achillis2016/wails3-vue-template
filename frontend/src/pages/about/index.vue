@@ -16,7 +16,6 @@ onMounted(() => {
     <h2>About</h2>
     <p>Wails3 + Vue 3 + TypeScript 桌面应用模板</p>
     <p class="time">当前时间：{{ time }}</p>
-    <router-link to="/">返回首页</router-link>
   </div>
 </template>
 
@@ -26,10 +25,8 @@ onMounted(() => {
   margin-top: 2rem;
 }
 .time {
-  color: #888;
+  color: #6b7b8d;
   font-size: 0.9rem;
-}
-.about a {
-  color: #646cff;
+  margin-top: 1rem;
 }
 </style>

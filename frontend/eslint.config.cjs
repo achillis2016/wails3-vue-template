@@ -96,10 +96,10 @@ module.exports = [
     },
     rules: {
       ...sharedTsRules,
-      ...vueRules,
       ...pluginVue.configs['essential'].rules,
       ...pluginVue.configs['strongly-recommended'].rules,
       ...pluginVue.configs['recommended'].rules,
+      ...vueRules,
     },
   },
   eslintConfigPrettier,
