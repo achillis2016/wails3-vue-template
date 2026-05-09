@@ -1,0 +1,5 @@
+{
+  "dbPath": "data/data.db",
+  "logDir": "logs",
+  "logLevel": "info"
+}
