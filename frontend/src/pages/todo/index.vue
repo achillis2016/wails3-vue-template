@@ -13,13 +13,21 @@ interface Todo {
 const todos = ref<Todo[]>([]);
 const newTitle = ref('');
 const loading = ref(false);
+const errorMsg = ref('');
+let errorTimer: ReturnType<typeof setTimeout> | null = null;
+
+const showError = (msg: string) => {
+  errorMsg.value = msg;
+  if (errorTimer) clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => (errorMsg.value = ''), 4000);
+};
 
 const fetchList = async () => {
   loading.value = true;
   try {
     todos.value = (await TodoService.List()) as Todo[];
   } catch (err) {
-    console.error(err);
+    showError(String(err));
   } finally {
     loading.value = false;
   }
@@ -27,13 +35,16 @@ const fetchList = async () => {
 
 const addTodo = async () => {
   const title = newTitle.value.trim();
-  if (!title) return;
+  if (!title) {
+    showError('请输入标题');
+    return;
+  }
   try {
     await TodoService.Add(title);
     newTitle.value = '';
     await fetchList();
   } catch (err) {
-    console.error(err);
+    showError(String(err));
   }
 };
 
@@ -42,7 +53,7 @@ const toggleTodo = async (id: number) => {
     await TodoService.Toggle(id);
     await fetchList();
   } catch (err) {
-    console.error(err);
+    showError(String(err));
   }
 };
 
@@ -51,7 +62,7 @@ const deleteTodo = async (id: number) => {
     await TodoService.Delete(id);
     await fetchList();
   } catch (err) {
-    console.error(err);
+    showError(String(err));
   }
 };
 
@@ -76,6 +87,8 @@ onMounted(fetchList);
       />
       <button class="btn-add" @click="addTodo">添加</button>
     </div>
+
+    <div v-if="errorMsg" class="error-bar">{{ errorMsg }}</div>
 
     <div v-if="loading" class="loading">加载中...</div>
 
@@ -146,6 +159,17 @@ h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
 }
 
 .btn-add:hover { background-color: var(--accent-hover); }
+
+.error-bar {
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  color: var(--danger);
+  font-size: 0.85rem;
+  animation: fadeIn 0.25s ease;
+}
 
 .loading,
 .empty {

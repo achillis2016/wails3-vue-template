@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	"demo01/config"
+	apperr "demo01/errors"
 	"demo01/model"
 )
 
@@ -18,7 +19,7 @@ func InitDB() {
 	DB, err = gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
 	if err != nil {
 		slog.Error("failed to connect database", "error", err)
-		panic(err)
+		panic(apperr.Newf(apperr.CodeDBError, "failed to connect database: %v", err))
 	}
 
 	_ = DB.AutoMigrate(&model.Todo{})
