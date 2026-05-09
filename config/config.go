@@ -1,6 +1,7 @@
 package config
 
 import (
+	"demo01/utils"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -30,28 +31,21 @@ func load() *AppConfig {
 		LogLevel: "info",
 	}
 
-	// 依次尝试：工作目录/conf/config.json → 可执行文件目录/conf/config.json
-	paths := []string{
-		filepath.Join("conf", "config.json"),
-	}
-	if exe, err := os.Executable(); err == nil {
-		paths = append(paths, filepath.Join(filepath.Dir(exe), "conf", "config.json"))
+	exeDir := utils.GetExeDir()
+
+	// 从可执行文件同目录下的 conf/config.json 读取
+	p := filepath.Join(exeDir, "conf", "config.json")
+	if data, err := os.ReadFile(p); err == nil {
+		_ = json.Unmarshal(data, c)
 	}
 
-	for _, p := range paths {
-		data, err := os.ReadFile(p)
-		if err != nil {
-			continue
-		}
-		_ = json.Unmarshal(data, c)
-		break
+	// 数据库路径解析为绝对路径
+	if !filepath.IsAbs(c.DBPath) {
+		c.DBPath = filepath.Join(exeDir, c.DBPath)
 	}
 
 	// 确保数据目录存在
-	dir := filepath.Dir(c.DBPath)
-	if dir != "." {
-		_ = os.MkdirAll(dir, 0755)
-	}
+	_ = os.MkdirAll(filepath.Dir(c.DBPath), 0755)
 
 	return c
 }
