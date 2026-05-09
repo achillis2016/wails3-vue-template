@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Wails v3 桌面应用项目 — Go 后端 + Vue 3/TypeScript 前端，通过 WebView 渲染 UI。基于 `github.com/wailsapp/wails/v3 v3.0.0-alpha.84`（alpha 阶段）。
 
-前端技术栈：Vite 8.0.x + Vue 3.5.x + TypeScript 6.0.x + vue-tsc 3.2.x + ESLint 9.x + Oxlint 1.x + Prettier 3.x + Stylelint 16.x。
+前端技术栈：Vite 8.0.x + Vue 3.5.x + TypeScript 6.0.x + Vue Router 4.x + Pinia 3.x + vue-tsc 3.2.x + ESLint 9.x + Oxlint 1.x + Prettier 3.x + Stylelint 16.x。
 
 ## 包管理器
 
@@ -84,14 +84,33 @@ wails3 task common:update:build-assets
 | 路径 | 用途 |
 |------|------|
 | `main.go` | 应用入口：创建 app、注册 service/event、创建窗口、启动 |
-| `greetservice.go` | 示例 Service，演示方法绑定 |
-| `frontend/src/` | Vue 3 组件（`App.vue` → `HelloWorld.vue`） |
-| `frontend/src/main.ts` | Vue 应用挂载点 |
-| `frontend/bindings/` | **自动生成**的 TS 绑定（不在版本控制中） |
+| `services/<name>/` | 后端 Service 层，按功能分包（GreetService 等） |
+| `model/` | 数据模型定义（GORM 模型、通用响应结构） |
+| `config/` | 应用配置读取（JSON 文件 + 默认值） |
+| `events/` | 事件名常量，集中管理避免散落字符串 |
+| `repository/` | 数据访问层（SQLite/GORM 初始化模板） |
+| `frontend/src/router/` | Vue Router 路由配置（hash 模式） |
+| `frontend/src/stores/` | Pinia 状态管理 |
+| `frontend/src/api/` | 封装 Wails bindings 调用 + 错误处理 |
+| `frontend/src/types/` | 前端通用类型声明 |
+| `frontend/src/pages/` | 页面级组件 |
+| `frontend/src/components/` | 可复用组件 |
+| `frontend/src/main.ts` | Vue 应用挂载点（Router + Pinia） |
+| `frontend/bindings/` | **自动生成**的 TS 绑定（不可手动编辑） |
 | `build/config.yml` | Wails 项目配置（app 元数据、dev mode 设置） |
 | `build/Taskfile.yml` | 通用构建任务（前端构建、bindings 生成、Docker 等） |
 | `build/<platform>/` | 平台特定构建配置和入口文件 |
 | `Taskfile.yml` | 根级 Task 入口，按 OS 分发到对应平台 Taskfile |
+
+### 新增业务模块步骤
+
+1. 在 `model/` 下定义数据结构
+2. 在 `services/` 下新建包，实现 Service 方法
+3. 在 `main.go` 的 `Services` 中注册
+4. 运行 `wails3 generate bindings -d frontend/bindings -clean=true -ts ./...`
+5. 在 `frontend/src/api/` 中封装调用
+6. 在 `frontend/src/pages/` 中写页面，`router/` 中添加路由
+7. 如使用数据库，参考 `repository/db.go` 取消注释并引入 GORM 依赖
 
 ### TypeScript 6.0 兼容
 

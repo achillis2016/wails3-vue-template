@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { Events } from '@wailsio/runtime';
+import { ref } from 'vue';
 import { GreetService } from '../../bindings/demo01/services/greet';
 
 defineProps<{ msg: string }>();
 
 const name = ref('');
 const result = ref('Please enter your name below 👇');
-const time = ref('Listening for Time event...');
 
 const doGreet = () => {
   let localName = name.value;
@@ -16,19 +14,12 @@ const doGreet = () => {
   }
   GreetService.Greet(localName)
     .then((resultValue: string) => {
-      console.log(resultValue);
       result.value = resultValue;
     })
     .catch((err: Error) => {
       console.log(err);
     });
 };
-
-onMounted(() => {
-  Events.On('time', (timeValue: { data: string }) => {
-    time.value = timeValue.data;
-  });
-});
 </script>
 
 <template>
@@ -43,9 +34,6 @@ onMounted(() => {
   </div>
 
   <div class="footer">
-    <div><p>Click on the Wails logo to learn more</p></div>
-    <div
-      ><p>{{ time }}</p></div
-    >
+    <p>Click on the Wails logo to learn more</p>
   </div>
 </template>

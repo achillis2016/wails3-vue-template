@@ -12,6 +12,8 @@ A **Wails v3** desktop application — Go backend + Vue 3/TypeScript frontend, r
 | Build Tool | Vite | 8.0.x |
 | Type System | TypeScript | 6.0.x |
 | Package Manager | pnpm | 11.x |
+| Routing | Vue Router | 4.x |
+| State Management | Pinia | 3.x |
 | Linting | ESLint + Oxlint + Prettier + Stylelint | — |
 | Type Checking | vue-tsc | 3.2.x |
 
@@ -23,9 +25,22 @@ demo01/
 ├── go.mod / go.sum           # Go module dependencies
 ├── Taskfile.yml              # Root-level Task runner entry
 │
+├── model/                    # Data models
+│   ├── user.go               # Example GORM model
+│   └── response.go           # Unified response type R[T]
+│
 ├── services/                 # Backend service layer (organized by feature)
 │   └── greet/                # Greet service
 │       └── greet_s.go        # GreetService implementation
+│
+├── config/                   # Application configuration
+│   └── config.go             # Singleton config loader
+│
+├── events/                   # Event name constants
+│   └── events.go             # Centralized event definitions
+│
+├── repository/               # Data access layer (optional)
+│   └── db.go                 # SQLite + GORM template
 │
 ├── build/                    # Build configuration
 │   ├── config.yml            # Project metadata & dev mode settings
@@ -50,9 +65,14 @@ demo01/
     ├── bindings/             # Auto-generated TS bindings (mirrors Go package structure)
     ├── public/               # Static assets (fonts, icons, styles)
     └── src/                  # Source code
-        ├── main.ts           # Vue app mount entry
-        ├── App.vue           # Root component
-        └── components/       # Child components
+        ├── main.ts           # Vue app mount entry (Router + Pinia)
+        ├── App.vue           # Root component (router-view)
+        ├── router/           # Vue Router (hash mode)
+        ├── stores/           # Pinia stores
+        ├── api/              # Bindings call wrappers
+        ├── types/            # Frontend type definitions
+        ├── pages/            # Page-level components
+        └── components/       # Reusable components
 ```
 
 ## Quick Start

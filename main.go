@@ -8,6 +8,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"demo01/events"
 	"demo01/services/greet"
 )
 
@@ -23,7 +24,7 @@ func init() {
 	// Register a custom event whose associated data type is string.
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
-	application.RegisterEvent[string]("time")
+	application.RegisterEvent[string](events.Time)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -71,7 +72,7 @@ func main() {
 	go func() {
 		for {
 			now := time.Now().Format(time.RFC1123)
-			app.Event.Emit("time", now)
+			app.Event.Emit(events.Time, now)
 			time.Sleep(time.Second)
 		}
 	}()

@@ -12,6 +12,8 @@
 | 构建工具 | Vite | 8.0.x |
 | 类型系统 | TypeScript | 6.0.x |
 | 包管理器 | pnpm | 11.x |
+| 路由 | Vue Router | 4.x |
+| 状态管理 | Pinia | 3.x |
 | 代码检查 | ESLint + Oxlint + Prettier + Stylelint | — |
 | 类型检查 | vue-tsc | 3.2.x |
 
@@ -23,9 +25,22 @@ demo01/
 ├── go.mod / go.sum           # Go 模块依赖
 ├── Taskfile.yml              # 根级 Task 任务入口
 │
+├── model/                    # 数据模型
+│   ├── user.go               # GORM 模型示例
+│   └── response.go           # 统一返回结构 R[T]
+│
 ├── services/                 # 后端服务层（按功能分包）
 │   └── greet/                # Greet 服务
 │       └── greet_s.go        # GreetService 实现
+│
+├── config/                   # 应用配置
+│   └── config.go             # 配置单例加载器
+│
+├── events/                   # 事件常量
+│   └── events.go             # 集中管理事件名
+│
+├── repository/               # 数据访问层（可选）
+│   └── db.go                 # SQLite + GORM 模板
 │
 ├── build/                    # 构建相关
 │   ├── config.yml            # 项目元数据、开发模式配置
@@ -50,9 +65,14 @@ demo01/
     ├── bindings/             # 自动生成的 TS 绑定（跟随 Go 包结构）
     ├── public/               # 静态资源（字体、图标、样式）
     └── src/                  # 源代码
-        ├── main.ts           # Vue 应用挂载入口
-        ├── App.vue           # 根组件
-        └── components/       # 子组件
+        ├── main.ts           # Vue 应用挂载入口（Router + Pinia）
+        ├── App.vue           # 根组件（router-view）
+        ├── router/           # Vue Router 路由（hash 模式）
+        ├── stores/           # Pinia 状态管理
+        ├── api/              # bindings 调用封装
+        ├── types/            # 前端类型声明
+        ├── pages/            # 页面级组件
+        └── components/       # 可复用组件
 ```
 
 ## 快速开始
