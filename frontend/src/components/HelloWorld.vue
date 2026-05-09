@@ -16,6 +16,7 @@ const doGreet = () => {
   }
   GreetService.Greet(localName)
     .then((resultValue: string) => {
+      console.log(resultValue);
       result.value = resultValue;
     })
     .catch((err: Error) => {
