@@ -1,6 +1,8 @@
 package todo
 
 import (
+	"log/slog"
+
 	"demo01/model"
 	"demo01/repository"
 )
@@ -15,20 +17,34 @@ func (s *TodoService) List() []model.Todo {
 
 func (s *TodoService) Add(title string) *model.Todo {
 	todo := model.Todo{Title: title}
-	repository.DB.Create(&todo)
+	if err := repository.DB.Create(&todo).Error; err != nil {
+		slog.Error("add todo failed", "title", title, "error", err)
+		return nil
+	}
+	slog.Info("todo created", "id", todo.ID, "title", title)
 	return &todo
 }
 
 func (s *TodoService) Toggle(id uint) *model.Todo {
 	var todo model.Todo
 	if err := repository.DB.First(&todo, id).Error; err != nil {
+		slog.Warn("todo not found for toggle", "id", id)
 		return nil
 	}
 	todo.Done = !todo.Done
-	repository.DB.Save(&todo)
+	if err := repository.DB.Save(&todo).Error; err != nil {
+		slog.Error("toggle todo failed", "id", id, "error", err)
+		return nil
+	}
+	slog.Info("todo toggled", "id", id, "done", todo.Done)
 	return &todo
 }
 
 func (s *TodoService) Delete(id uint) error {
-	return repository.DB.Delete(&model.Todo{}, id).Error
+	if err := repository.DB.Delete(&model.Todo{}, id).Error; err != nil {
+		slog.Error("delete todo failed", "id", id, "error", err)
+		return err
+	}
+	slog.Info("todo deleted", "id", id)
+	return nil
 }

@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"log"
+	"log/slog"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
@@ -17,10 +17,11 @@ func InitDB() {
 	dbPath := config.Get().DBPath
 	DB, err = gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
 	if err != nil {
-		log.Fatal("failed to connect database:", err)
+		slog.Error("failed to connect database", "error", err)
+		panic(err)
 	}
 
 	_ = DB.AutoMigrate(&model.Todo{})
 
-	log.Println("[db] initialized, path:", dbPath)
+	slog.Info("db initialized", "path", dbPath)
 }

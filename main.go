@@ -3,15 +3,18 @@ package main
 import (
 	"embed"
 	_ "embed"
-	"log"
+	"log/slog"
+	"os"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"demo01/config"
 	"demo01/events"
 	"demo01/repository"
 	"demo01/services/greet"
 	"demo01/services/todo"
+	"demo01/utils"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -33,13 +36,11 @@ func init() {
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
+	cfg := config.Get()
+	utils.InitLogger(cfg.LogDir, cfg.LogLevel)
 
-	// Create a new Wails application by providing the necessary options.
-	// Variables 'Name' and 'Description' are for application metadata.
-	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
-	// 'Bind' is a list of Go struct instances. The frontend has access to the methods of these instances.
-	// 'Mac' options tailor the application when running an macOS.
-	// 初始化数据库
+	slog.Info("app starting", "db", cfg.DBPath, "logDir", cfg.LogDir)
+
 	repository.InitDB()
 
 	app := application.New(application.Options{
@@ -64,8 +65,8 @@ func main() {
 	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "demo01",
-			Width:  1000,
-			Height: 680,
+		Width:  1000,
+		Height: 680,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,
@@ -86,10 +87,14 @@ func main() {
 	}()
 
 	// Run the application. This blocks until the application has been exited.
+	slog.Info("app running...")
 	err := app.Run()
 
-	// If an error occurred while running the application, log it and exit.
 	if err != nil {
-		log.Fatal(err)
+		slog.Error("app exited with error", "error", err)
+	
+		os.Exit(1)
 	}
+	slog.Info("app exited normally")
+
 }

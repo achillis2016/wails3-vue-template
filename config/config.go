@@ -10,6 +10,7 @@ import (
 
 type AppConfig struct {
 	DBPath   string `json:"dbPath"`
+	LogDir   string `json:"logDir"`
 	LogLevel string `json:"logLevel"`
 }
 
@@ -28,6 +29,7 @@ func Get() *AppConfig {
 func load() *AppConfig {
 	c := &AppConfig{
 		DBPath:   "data/data.db",
+		LogDir:   "logs",
 		LogLevel: "info",
 	}
 
@@ -39,13 +41,13 @@ func load() *AppConfig {
 		_ = json.Unmarshal(data, c)
 	}
 
-	// 数据库路径解析为绝对路径
+	// 路径解析为绝对路径（相对 exe 目录）
 	if !filepath.IsAbs(c.DBPath) {
 		c.DBPath = filepath.Join(exeDir, c.DBPath)
 	}
-
-	// 确保数据目录存在
-	_ = os.MkdirAll(filepath.Dir(c.DBPath), 0755)
+	if !filepath.IsAbs(c.LogDir) {
+		c.LogDir = filepath.Join(exeDir, c.LogDir)
+	}
 
 	return c
 }
