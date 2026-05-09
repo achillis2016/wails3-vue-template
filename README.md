@@ -164,6 +164,59 @@ task build:windows       # Windows
 
 ## Core Architecture
 
+### System Tray
+
+The application includes a system tray. Closing the main window hides it to the tray instead of exiting.
+
+**Tray features**:
+- **Icon & tooltip**: Uses `build/appicon.png` as the tray icon, with "demo01" hover text
+- **Double-click**: Toggle main window visibility
+- **Right-click menu**:
+  - "Show Window" — Restore the main window (centered)
+  - "Exit" — Trigger exit confirmation
+
+**Implementation highlights** (`main.go`):
+
+```go
+// Hide to tray on window close
+win.RegisterHook(wailsEvents.Common.WindowClosing, func(event *application.WindowEvent) {
+    if closeConfirmed {
+        return
+    }
+    event.Cancel()
+    win.Hide()  // Cancel close, hide window instead
+})
+
+// Create tray
+tray := app.SystemTray.New()
+tray.SetTooltip("demo01")
+tray.SetIcon(trayIcon)  // build/appicon.png embedded via embed.FS
+
+// Double-click to toggle
+tray.OnDoubleClick(func() {
+    if win.IsVisible() {
+        win.Hide()
+    } else {
+        win.Center()
+        win.Show()
+    }
+})
+
+// Context menu
+menu := application.NewMenu()
+menu.Add("Show Window").OnClick(func(ctx *application.Context) {
+    win.Center()
+    win.Show()
+})
+menu.AddSeparator()
+menu.Add("Exit").OnClick(func(ctx *application.Context) {
+    app.Event.Emit(events.ConfirmClose, "")
+})
+tray.SetMenu(menu)
+```
+
+> **Note**: The tray icon is embedded via `//go:embed build/appicon.png`. Ensure `build/appicon.png` exists.
+
 ### Backend → Frontend Communication
 
 The project uses Wails v3's built-in mechanisms for bidirectional communication — no HTTP API boilerplate needed.

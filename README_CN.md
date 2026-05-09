@@ -164,6 +164,59 @@ task build:windows       # Windows
 
 ## 核心架构
 
+### 系统托盘
+
+应用内置系统托盘支持，关闭主窗口时不会退出程序，而是隐藏到托盘。
+
+**托盘功能**：
+- **图标与提示**：使用 `build/appicon.png` 作为托盘图标，鼠标悬停显示 "demo01"
+- **双击图标**：切换主窗口显示/隐藏
+- **右键菜单**：
+  - 「显示界面」— 恢复主窗口（居中显示）
+  - 「退出」— 弹出退出确认
+
+**实现要点**（`main.go`）：
+
+```go
+// 窗口关闭时隐藏到托盘
+win.RegisterHook(wailsEvents.Common.WindowClosing, func(event *application.WindowEvent) {
+    if closeConfirmed {
+        return
+    }
+    event.Cancel()
+    win.Hide()  // 取消关闭，隐藏窗口
+})
+
+// 创建托盘
+tray := app.SystemTray.New()
+tray.SetTooltip("demo01")
+tray.SetIcon(trayIcon)  // build/appicon.png 通过 embed 嵌入
+
+// 双击切换显示/隐藏
+tray.OnDoubleClick(func() {
+    if win.IsVisible() {
+        win.Hide()
+    } else {
+        win.Center()
+        win.Show()
+    }
+})
+
+// 右键菜单
+menu := application.NewMenu()
+menu.Add("显示界面").OnClick(func(ctx *application.Context) {
+    win.Center()
+    win.Show()
+})
+menu.AddSeparator()
+menu.Add("退出").OnClick(func(ctx *application.Context) {
+    app.Event.Emit(events.ConfirmClose, "")
+})
+tray.SetMenu(menu)
+```
+
+> **注意**：托盘图标资源通过 `//go:embed build/appicon.png` 嵌入二进制文件，确保 `build/appicon.png` 存在。
+
 ### 后端 → 前端通信
 
 项目通过 Wails3 框架实现前后端双向通信，无需手动编写 HTTP API。
