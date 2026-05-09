@@ -22,7 +22,7 @@ func InitDB() {
 		panic(apperr.Newf(apperr.CodeDBError, "failed to connect database: %v", err))
 	}
 
-	_ = DB.AutoMigrate(&model.Todo{})
+	_ = DB.AutoMigrate(&model.Todo{}, &model.User{})
 
 	slog.Info("db initialized", "path", dbPath)
 }
