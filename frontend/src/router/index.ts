@@ -14,6 +14,11 @@ const router = createRouter({
       component: () => import('../pages/todo/index.vue'),
     },
     {
+      path: '/edit',
+      name: 'edit',
+      component: () => import('../pages/edit/index.vue'),
+    },
+    {
       path: '/about',
       name: 'about',
       component: () => import('../pages/about/index.vue'),

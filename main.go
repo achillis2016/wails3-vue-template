@@ -13,6 +13,7 @@ import (
 	"demo01/config"
 	"demo01/events"
 	"demo01/repository"
+	"demo01/services/file"
 	"demo01/services/greet"
 	"demo01/services/todo"
 	"demo01/utils"
@@ -52,6 +53,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(&greet.GreetService{}),
 			application.NewService(&todo.TodoService{}),
+			application.NewService(&file.FileService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
