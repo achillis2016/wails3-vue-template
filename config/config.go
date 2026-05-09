@@ -7,10 +7,9 @@ import (
 	"sync"
 )
 
-// AppConfig 应用配置结构，可根据业务需要扩展字段
 type AppConfig struct {
-	DBPath   string `json:"dbPath"`   // SQLite 数据库文件路径
-	LogLevel string `json:"logLevel"` // 日志级别：debug/info/warn/error
+	DBPath   string `json:"dbPath"`
+	LogLevel string `json:"logLevel"`
 }
 
 var (
@@ -18,7 +17,6 @@ var (
 	once sync.Once
 )
 
-// Get 返回全局配置单例，首次调用时从 config.json 加载
 func Get() *AppConfig {
 	once.Do(func() {
 		cfg = load()
@@ -28,20 +26,32 @@ func Get() *AppConfig {
 
 func load() *AppConfig {
 	c := &AppConfig{
-		DBPath:   "data.db",
+		DBPath:   "data/data.db",
 		LogLevel: "info",
 	}
 
-	// 尝试从可执行文件同目录的 config.json 读取
-	exe, err := os.Executable()
-	if err != nil {
-		return c
+	// 依次尝试：工作目录/conf/config.json → 可执行文件目录/conf/config.json
+	paths := []string{
+		filepath.Join("conf", "config.json"),
 	}
-	path := filepath.Join(filepath.Dir(exe), "config.json")
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return c // 配置文件不存在则使用默认值
+	if exe, err := os.Executable(); err == nil {
+		paths = append(paths, filepath.Join(filepath.Dir(exe), "conf", "config.json"))
 	}
-	_ = json.Unmarshal(data, c)
+
+	for _, p := range paths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		_ = json.Unmarshal(data, c)
+		break
+	}
+
+	// 确保数据目录存在
+	dir := filepath.Dir(c.DBPath)
+	if dir != "." {
+		_ = os.MkdirAll(dir, 0755)
+	}
+
 	return c
 }
