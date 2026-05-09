@@ -21,26 +21,28 @@
 
 ```
 demo01/
-├── main.go                  # 应用入口：创建窗口、注册服务、启动事件
+├── main.go                  # 应用入口：初始化日志/DB、注册服务、拦截窗口关闭
 ├── go.mod / go.sum           # Go 模块依赖
 ├── Taskfile.yml              # 根级 Task 任务入口
 │
 ├── model/                    # 数据模型
 │   ├── user.go               # GORM 模型示例
+│   ├── todo.go               # Todo 模型（SQLite）
 │   └── response.go           # 统一返回结构 R[T]
 │
-├── services/                 # 后端服务层（按功能分包）
-│   └── greet/                # Greet 服务
-│       └── greet_s.go        # GreetService 实现
+├── services/                 # 后端服务层
+│   ├── greet/                # GreetService
+│   └── todo/                 # TodoService（CRUD + SQLite）
 │
-├── config/                   # 应用配置
-│   └── config.go             # 配置单例加载器
+├── config/                   # 配置读取（exe 目录 conf/config.json）
+├── events/                   # 事件名常量（双向通信）
+├── errors/                   # 统一错误码 + AppError
+├── repository/               # SQLite + GORM 初始化 + 自动迁移
+├── utils/                    # GetExeDir、InitLogger（slog + 按天切分）
 │
-├── events/                   # 事件常量
-│   └── events.go             # 集中管理事件名
-│
-├── repository/               # 数据访问层（可选）
-│   └── db.go                 # SQLite + GORM 模板
+├── bin/                      # 构建产物
+│   └── conf/                 # 运行时配置（版本控制）
+│       └── config.json       # 数据库路径、日志目录、日志级别
 │
 ├── build/                    # 构建相关
 │   ├── config.yml            # 项目元数据、开发模式配置

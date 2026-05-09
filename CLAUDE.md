@@ -62,7 +62,8 @@ wails3 task common:update:build-assets
 ### 后端 → 前端通信机制
 
 1. **Service 绑定**：Go struct 通过 `application.NewService(&MyService{})` 注册后，其公开方法自动暴露给前端。前端通过生成的 bindings 直接调用，如 `GreetService.Greet(name)`。
-2. **事件推送**：Go 端用 `application.RegisterEvent[T]("eventName")` 注册事件，`app.Event.Emit("eventName", data)` 推送；前端用 `Events.On('eventName', callback)` 监听。
+2. **事件推送（Go → 前端）**：Go 端用 `application.RegisterEvent[T]("eventName")` 注册，`app.Event.Emit(...)` 推送；前端用 `Events.On(...)` 监听。
+3. **反向事件（前端 → Go）**：前端用 `Events.Emit(...)` 发送，Go 端用 `app.Event.On(...)` 监听。
 3. **资源嵌入**：构建时 `//go:embed all:frontend/dist` 将前端产物嵌入二进制，Wails 通过 `application.AssetFileServerFS(assets)` 提供服务。
 
 ### 前端 bindings 生成
@@ -83,24 +84,27 @@ wails3 task common:update:build-assets
 
 | 路径 | 用途 |
 |------|------|
-| `main.go` | 应用入口：创建 app、注册 service/event、创建窗口、启动 |
-| `services/<name>/` | 后端 Service 层，按功能分包（GreetService 等） |
-| `model/` | 数据模型定义（GORM 模型、通用响应结构） |
-| `config/` | 应用配置读取（JSON 文件 + 默认值） |
-| `events/` | 事件名常量，集中管理避免散落字符串 |
-| `repository/` | 数据访问层（SQLite/GORM 初始化模板） |
+| `main.go` | 应用入口：创建 app、注册 service/event、创建窗口、拦截关闭 |
+| `services/<name>/` | 后端 Service 层，按功能分包 |
+| `model/` | 数据模型（GORM 模型、统一响应结构） |
+| `config/` | 配置读取单例（从 exe 目录 `conf/config.json` 加载） |
+| `events/` | 事件名常量（Go→前端 / 前端→Go 双向事件） |
+| `errors/` | 统一错误码 + `AppError` 类型 |
+| `repository/` | 数据访问层（SQLite/GORM） |
+| `utils/` | 工具函数（`GetExeDir`、`InitLogger`） |
+| `bin/conf/` | 运行时配置文件（`config.json`，版本控制） |
 | `frontend/src/router/` | Vue Router 路由配置（hash 模式） |
-| `frontend/src/stores/` | Pinia 状态管理 |
-| `frontend/src/api/` | 封装 Wails bindings 调用 + 错误处理 |
+| `frontend/src/stores/` | Pinia 状态管理（counter、theme） |
+| `frontend/src/api/` | 封装 Wails bindings 调用 |
 | `frontend/src/types/` | 前端通用类型声明 |
-| `frontend/src/pages/` | 页面级组件 |
+| `frontend/src/pages/<name>/` | 页面组件（每个页面独立目录，`index.vue`） |
 | `frontend/src/components/` | 可复用组件 |
 | `frontend/src/main.ts` | Vue 应用挂载点（Router + Pinia） |
 | `frontend/bindings/` | **自动生成**的 TS 绑定（不可手动编辑） |
 | `build/config.yml` | Wails 项目配置（app 元数据、dev mode 设置） |
-| `build/Taskfile.yml` | 通用构建任务（前端构建、bindings 生成、Docker 等） |
+| `build/Taskfile.yml` | 通用构建任务 |
 | `build/<platform>/` | 平台特定构建配置和入口文件 |
-| `Taskfile.yml` | 根级 Task 入口，按 OS 分发到对应平台 Taskfile |
+| `Taskfile.yml` | 根级 Task 入口 |
 
 ### 新增业务模块步骤
 
@@ -111,6 +115,40 @@ wails3 task common:update:build-assets
 5. 在 `frontend/src/api/` 中封装调用
 6. 在 `frontend/src/pages/` 中写页面，`router/` 中添加路由
 7. 如使用数据库，参考 `repository/db.go` 取消注释并引入 GORM 依赖
+
+### 日志
+
+使用 Go 内置 `slog` + 自定义 `customHandler`，格式为 `[2026-05-09 12:54:32.730] [INFO] message key=value`。
+
+- 文本格式，非 JSON
+- 按天切分文件：`bin/logs/app-2026-05-09.log`
+- 仅写文件（GUI 应用无控制台）
+- 日志目录和级别由 `bin/conf/config.json` 中的 `logDir` / `logLevel` 控制
+- 启动时调用 `utils.InitLogger(dir, level)`，之后直接用 `slog.Info/Error/Warn/Debug`
+
+### 错误处理
+
+`errors/codes.go` 定义统一错误码和 `AppError` 类型：
+
+| 错误码 | 常量 | 说明 |
+|--------|------|------|
+| 0 | `CodeOK` | 成功 |
+| 1000 | `CodeInternal` | 内部错误 |
+| 1001 | `CodeDBError` | 数据库错误 |
+| 1002 | `CodeNotFound` | 资源不存在 |
+| 1003 | `CodeValidation` | 参数校验失败 |
+
+Service 方法返回 `*AppError`（实现 `error` 接口），前端 `.catch` 中 `err` 为 `[code] msg` 格式字符串。
+
+### 窗口关闭确认
+
+使用 Wails3 `RegisterHook`（非 `OnWindowEvent`）拦截 `Common.WindowClosing`：
+
+1. 用户点击关闭 → Hook 拦截 → `Cancel()` 阻止关闭 → 发 `confirm-close` 到前端
+2. 前端弹出确认对话框（`App.vue` 中 `<Teleport>` 模态框）
+3. 用户确认 → 前端 `Events.Emit("close-confirmed")` → Go 端收到设定标志 → 真正 `win.Close()`
+
+**关键**：必须用 `RegisterHook` 而非 `OnWindowEvent`。Hook 中 `Cancel()` 会阻止后续 listener（包括 Wails3 内部关闭处理器）执行。
 
 ### TypeScript 6.0 兼容
 

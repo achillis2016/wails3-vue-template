@@ -21,26 +21,28 @@ A **Wails v3** desktop application — Go backend + Vue 3/TypeScript frontend, r
 
 ```
 demo01/
-├── main.go                  # Entry point: window creation, service registration, event loop
+├── main.go                  # Entry point: init logger, DB, register services, intercept close
 ├── go.mod / go.sum           # Go module dependencies
 ├── Taskfile.yml              # Root-level Task runner entry
 │
 ├── model/                    # Data models
 │   ├── user.go               # Example GORM model
+│   ├── todo.go               # Todo model (SQLite)
 │   └── response.go           # Unified response type R[T]
 │
-├── services/                 # Backend service layer (organized by feature)
-│   └── greet/                # Greet service
-│       └── greet_s.go        # GreetService implementation
+├── services/                 # Backend service layer
+│   ├── greet/                # GreetService
+│   └── todo/                 # TodoService (CRUD with SQLite)
 │
-├── config/                   # Application configuration
-│   └── config.go             # Singleton config loader
+├── config/                   # Config loader (reads exe-dir/conf/config.json)
+├── events/                   # Event name constants (bidirectional)
+├── errors/                   # Unified error codes + AppError
+├── repository/               # SQLite + GORM init + auto-migrate
+├── utils/                    # GetExeDir, InitLogger (slog + daily rotation)
 │
-├── events/                   # Event name constants
-│   └── events.go             # Centralized event definitions
-│
-├── repository/               # Data access layer (optional)
-│   └── db.go                 # SQLite + GORM template
+├── bin/                      # Build output
+│   └── conf/                 # Runtime config (version controlled)
+│       └── config.json       # DB path, log dir, log level
 │
 ├── build/                    # Build configuration
 │   ├── config.yml            # Project metadata & dev mode settings
