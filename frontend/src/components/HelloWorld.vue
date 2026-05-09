@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import {Events} from "@wailsio/runtime";
-import {GreetService} from "../../bindings/demo01";
+import {GreetService} from "../../bindings/demo01/services/greet";
 
 defineProps<{ msg: string }>()
 

@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"demo01/services/greet"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -38,7 +40,7 @@ func main() {
 		Name:        "demo01",
 		Description: "A demo of using raw HTML & CSS",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
+			application.NewService(&greet.GreetService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
