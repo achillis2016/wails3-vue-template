@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { TodoService } from '../../../bindings/demo01/services/todo';
+import { TodoService } from '@bindings/demo01/services/todo';
 
 interface Todo {
   id: number;

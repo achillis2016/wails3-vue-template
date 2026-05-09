@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useCounterStore } from '../../stores/counter';
-import { GreetService } from '../../../bindings/demo01/services/greet';
+import { useCounterStore } from '@/stores/counter';
+import { GreetService } from '@bindings/demo01/services/greet';
 
 const counter = useCounterStore();
 

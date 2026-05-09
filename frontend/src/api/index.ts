@@ -6,7 +6,7 @@
  */
 
 // 示例：封装 GreetService
-// import { GreetService } from '../../bindings/demo01/services/greet';
+// import { GreetService } from '@bindings/demo01/services/greet';
 //
 // export async function greet(name: string): Promise<string> {
 //   try {
