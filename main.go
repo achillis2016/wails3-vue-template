@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	wailsEvents "github.com/wailsapp/wails/v3/pkg/events"
 
 	"demo01/config"
 	"demo01/events"
@@ -30,6 +31,8 @@ func init() {
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string](events.Time)
+	application.RegisterEvent[string](events.ConfirmClose)
+	application.RegisterEvent[string](events.CloseConfirmed)
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -63,7 +66,7 @@ func main() {
 	// 'Mac' options tailor the window when running on macOS.
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:  "demo01",
 		Width:  1000,
 		Height: 680,
@@ -74,6 +77,22 @@ func main() {
 		},
 		BackgroundColour: application.NewRGB(27, 38, 54),
 		URL:              "/",
+	})
+
+	// 拦截窗口关闭，发送确认事件到前端
+	var closeConfirmed bool
+	win.RegisterHook(wailsEvents.Common.WindowClosing, func(event *application.WindowEvent) {
+		if closeConfirmed {
+			return
+		}
+		event.Cancel()
+		app.Event.Emit(events.ConfirmClose, "")
+	})
+
+	// 前端确认关闭后，设置标志并真正关闭
+	app.Event.On(events.CloseConfirmed, func(_ *application.CustomEvent) {
+		closeConfirmed = true
+		win.Close()
 	})
 
 	// Create a goroutine that emits an event containing the current time every second.

@@ -1,7 +1,24 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { Events } from '@wailsio/runtime';
 import { useThemeStore } from './stores/theme';
 
 const theme = useThemeStore();
+const showCloseDialog = ref(false);
+
+onMounted(() => {
+  Events.On('confirm-close', () => {
+    showCloseDialog.value = true;
+  });
+});
+
+const handleConfirmClose = () => {
+  Events.Emit('close-confirmed', '');
+};
+
+const handleCancelClose = () => {
+  showCloseDialog.value = false;
+};
 </script>
 
 <template>
@@ -23,6 +40,19 @@ const theme = useThemeStore();
     <main class="main">
       <router-view />
     </main>
+
+    <!-- 关闭确认对话框 -->
+    <Teleport to="body">
+      <div v-if="showCloseDialog" class="overlay" @click.self="handleCancelClose">
+        <div class="dialog">
+          <p class="dialog-msg">确定要退出程序吗？</p>
+          <div class="dialog-actions">
+            <button class="btn-cancel" @click="handleCancelClose">取消</button>
+            <button class="btn-confirm" @click="handleConfirmClose">确定</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -131,5 +161,67 @@ body {
   flex: 1;
   overflow-y: auto;
   padding: 2rem;
+}
+
+/* ── Close confirm dialog ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.dialog {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem 2rem;
+  min-width: 300px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-msg {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  margin: 0 0 1.25rem;
+  text-align: center;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.btn-cancel,
+.btn-confirm {
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-cancel {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-cancel:hover {
+  background: var(--bg-hover);
+}
+
+.btn-confirm {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-confirm:hover {
+  background: var(--accent-hover);
 }
 </style>

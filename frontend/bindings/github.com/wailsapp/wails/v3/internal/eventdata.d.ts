@@ -8,6 +8,8 @@ import type { Events } from "@wailsio/runtime";
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "close-confirmed": string;
+            "confirm-close": string;
             "time": string;
         }
     }
