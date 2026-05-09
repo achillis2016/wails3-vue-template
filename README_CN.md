@@ -77,6 +77,14 @@ demo01/
         └── components/       # 可复用组件
 ```
 
+## 项目说明
+
+本项目为 Wails3 入门示例，仅包含最基础的 Greet / Todo 功能演示。
+
+**未引入任何第三方 UI 组件库**（如 Ant Design Vue、Element Plus 等），界面使用纯 CSS 手写。如需在项目中引入 UI 库，请自行安装并配置。
+
+**作为模板使用**：克隆后可运行 `./rename.sh <new-name>` 一键替换项目名 `demo01`，然后执行 `go mod tidy` 和 `wails3 generate bindings` 确认一切正常。
+
 ## 快速开始
 
 ### 环境要求

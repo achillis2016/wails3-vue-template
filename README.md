@@ -77,6 +77,14 @@ demo01/
         └── components/       # Reusable components
 ```
 
+## About This Project
+
+This is a minimal Wails3 example with basic Greet / Todo demos only.
+
+**No third-party UI libraries** (such as Ant Design Vue, Element Plus, etc.) are included — all styles are handwritten in pure CSS. Add your preferred UI library as needed.
+
+**Using as a template**: After cloning, run `./rename.sh <new-name>` to replace the project name `demo01`, then run `go mod tidy` and `wails3 generate bindings` to verify everything works.
+
 ## Quick Start
 
 ### Prerequisites
