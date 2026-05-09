@@ -78,6 +78,8 @@ const handleKeydown = (e: KeyboardEvent) => {
       <span class="tag">GORM</span>
       <span class="tag">Pinia</span>
     </div>
+
+    <p class="author">Made by <strong>achillis</strong></p>
   </div>
 </template>
 
@@ -249,5 +251,16 @@ const handleKeydown = (e: KeyboardEvent) => {
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
+}
+
+.author {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 1.5rem;
+}
+
+.author strong {
+  color: var(--accent);
 }
 </style>
