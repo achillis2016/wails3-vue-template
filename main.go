@@ -9,12 +9,14 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	wailsEvents "github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
 	"demo01/config"
 	"demo01/events"
 	"demo01/repository"
 	"demo01/services/file"
 	"demo01/services/greet"
+	"demo01/services/notification"
 	"demo01/services/todo"
 	"demo01/utils"
 )
@@ -45,6 +47,10 @@ func main() {
 
 	repository.InitDB()
 
+	// 初始化原生系统通知服务
+	notifier := notifications.New()
+	notifService := notification.New(notifier)
+
 	app := application.New(application.Options{
 		Name:        "demo01",
 		Description: "A demo of using raw HTML & CSS",
@@ -52,6 +58,8 @@ func main() {
 			application.NewService(&greet.GreetService{}),
 			application.NewService(&todo.TodoService{}),
 			application.NewService(&file.FileService{}),
+			application.NewService(notifService),
+			application.NewService(notifier),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

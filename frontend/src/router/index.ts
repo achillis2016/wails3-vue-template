@@ -23,6 +23,11 @@ const router = createRouter({
       name: 'about',
       component: () => import('../pages/about/index.vue'),
     },
+    {
+      path: '/notify',
+      name: 'notify',
+      component: () => import('../pages/notify/index.vue'),
+    },
   ],
 });
 

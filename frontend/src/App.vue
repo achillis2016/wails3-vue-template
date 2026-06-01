@@ -36,6 +36,7 @@ const handleCancelClose = () => {
         <router-link to="/todo">Todo</router-link>
         <router-link to="/edit">Edit</router-link>
         <router-link to="/about">About</router-link>
+        <router-link to="/notify">Notify</router-link>
       </nav>
     </aside>
     <main class="main">
