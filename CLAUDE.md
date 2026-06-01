@@ -6,13 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Wails v3 桌面应用项目 — Go 后端 + Vue 3/TypeScript 前端，通过 WebView 渲染 UI。基于 `github.com/wailsapp/wails/v3 v3.0.0-alpha.84`（alpha 阶段）。
 
-前端技术栈：Vite 8.0.x + Vue 3.5.x + TypeScript 6.0.x + Vue Router 4.x + Pinia 3.x + vue-tsc 3.2.x + ESLint 9.x + Oxlint 1.x + Prettier 3.x + Stylelint 16.x。
+前端技术栈：Vite 8.0.x + Vue 3.5.x + TypeScript 6.0.x + Vue Router 4.x + Pinia 3.x + vue-tsc 3.2.x + ESLint 9.x + Oxlint 1.x + Prettier 3.x + Stylelint 16.x + **Ant Design Vue 4.x**。
 
 ## 包管理器
 
 使用 **pnpm**（v11+），**不要使用 npm 或 yarn**。`build/Taskfile.yml` 和 `Dockerfile.cross` 均已配置为 pnpm。
 
 注意：pnpm 传递参数给脚本时**不需要 `--` 分隔符**，直接用 `pnpm dev --port 9245` 即可（不是 `pnpm dev -- --port 9245`）。
+
+## 构建验证规范
+
+**所有代码变更必须通过 `wails3 build` 无错通过才可以提交。** 这包括：
+1. Go 代码编译通过（`go vet ./...`）
+2. 前端 TypeScript 类型检查通过（`pnpm run type:check`）
+3. `wails3 build` 完整构建成功
 
 ## 常用命令
 
@@ -114,7 +121,8 @@ wails3 task common:update:build-assets
 4. 运行 `wails3 generate bindings -d frontend/bindings -clean=true -ts ./...`
 5. 在 `frontend/src/api/` 中封装调用
 6. 在 `frontend/src/pages/` 中写页面，`router/` 中添加路由
-7. 如使用数据库，参考 `repository/db.go` 取消注释并引入 GORM 依赖
+7. 使用 **Ant Design Vue** 组件（`a-button`、`a-card`、`a-input`、`a-list` 等）构建 UI，避免手写样式
+8. 如使用数据库，参考 `repository/db.go` 取消注释并引入 GORM 依赖
 
 ### 日志
 

@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useCounterStore } from '@/stores/counter';
 import { GreetService } from '@bindings/demo01/services/greet';
+import { useCounterStore } from '@/stores/counter';
+import {
+  ThunderboltOutlined,
+  MessageOutlined,
+  StarOutlined,
+  RocketOutlined,
+  CodeOutlined,
+  ApiOutlined,
+  DatabaseOutlined,
+} from '@ant-design/icons-vue';
 
 const counter = useCounterStore();
-
 const name = ref('');
 const result = ref('');
 const greeting = ref(false);
@@ -21,246 +29,258 @@ const doGreet = async () => {
   }
 };
 
-const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') doGreet();
-};
+const techStack = [
+  { icon: CodeOutlined, label: 'Go 1.25' },
+  { icon: RocketOutlined, label: 'Wails v3' },
+  { icon: ThunderboltOutlined, label: 'Vue 3' },
+  { icon: ApiOutlined, label: 'TypeScript' },
+  { icon: ThunderboltOutlined, label: 'Vite' },
+  { icon: DatabaseOutlined, label: 'SQLite' },
+  { icon: DatabaseOutlined, label: 'GORM' },
+  { icon: StarOutlined, label: 'Pinia' },
+];
 </script>
 
 <template>
   <div class="home">
-    <section class="hero">
-      <h1>Wails<span class="accent">3</span> + Vue</h1>
-      <p class="subtitle">跨平台桌面应用开发模板</p>
-    </section>
-
-    <div class="grid">
-      <div class="card greet-card">
-        <div class="card-header">
-          <span class="card-icon">&#9993;</span>
-          <h3>Greet 服务</h3>
-        </div>
-        <p class="card-desc">演示前后端 Service 绑定通信</p>
-        <div class="input-row">
-          <input
-            v-model="name"
-            class="input"
-            placeholder="输入你的名字..."
-            @keydown="handleKeydown"
-          />
-          <button class="btn-primary" :disabled="greeting" @click="doGreet">
-            {{ greeting ? '...' : '发送' }}
-          </button>
-        </div>
-        <div v-if="result" class="result">{{ result }}</div>
-      </div>
-
-      <div class="card counter-card">
-        <div class="card-header">
-          <span class="card-icon">&#9733;</span>
-          <h3>Pinia 状态</h3>
-        </div>
-        <p class="card-desc">演示 Pinia 状态管理</p>
-        <div class="counter-display">{{ counter.count }}</div>
-        <div class="counter-actions">
-          <button class="btn-circle" @click="counter.decrement">&minus;</button>
-          <button class="btn-circle" @click="counter.increment">+</button>
-        </div>
-      </div>
+    <!-- Hero Section -->
+    <div class="hero">
+      <a-typography-title :level="1" class="hero-title">
+        Wails<span class="accent">3</span> + Vue
+      </a-typography-title>
+      <a-typography-text type="secondary" class="hero-subtitle">
+        跨平台桌面应用开发模板
+      </a-typography-text>
     </div>
 
-    <div class="tech-tags">
-      <span class="tag">Go 1.25</span>
-      <span class="tag">Wails v3</span>
-      <span class="tag">Vue 3</span>
-      <span class="tag">TypeScript</span>
-      <span class="tag">Vite</span>
-      <span class="tag">SQLite</span>
-      <span class="tag">GORM</span>
-      <span class="tag">Pinia</span>
+    <!-- Main Cards -->
+    <a-row :gutter="[20, 20]" class="mb-6">
+      <!-- Greet Card -->
+      <a-col :xs="24" :md="12">
+        <a-card hoverable class="feature-card">
+          <template #cover>
+            <div class="card-icon-wrap gradient-blue">
+              <MessageOutlined class="card-icon" />
+            </div>
+          </template>
+          <a-card-meta title="Greet 服务" description="演示前后端 Service 绑定通信" />
+          <div class="card-content">
+            <a-input-search
+              v-model:value="name"
+              placeholder="输入你的名字..."
+              :loading="greeting"
+              enter-button="发送"
+              size="large"
+              @search="doGreet"
+            />
+            <a-alert
+              v-if="result"
+              :message="result"
+              type="success"
+              show-icon
+              class="result-alert"
+              closable
+            />
+          </div>
+        </a-card>
+      </a-col>
+
+      <!-- Counter Card -->
+      <a-col :xs="24" :md="12">
+        <a-card hoverable class="feature-card">
+          <template #cover>
+            <div class="card-icon-wrap gradient-purple">
+              <StarOutlined class="card-icon" />
+            </div>
+          </template>
+          <a-card-meta title="Pinia 状态管理" description="演示 Vue 状态管理" />
+          <div class="card-content counter-content">
+            <a-statistic :value="counter.count" :value-style="{ fontSize: '3rem', fontWeight: 700 }">
+              <template #prefix>
+                <span class="counter-prefix">Count: </span>
+              </template>
+            </a-statistic>
+            <a-space size="large" class="counter-actions">
+              <a-button size="large" shape="round" @click="counter.decrement">
+                &minus; 减少
+              </a-button>
+              <a-button type="primary" size="large" shape="round" @click="counter.increment">
+                + 增加
+              </a-button>
+            </a-space>
+          </div>
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <!-- Tech Stack -->
+    <a-divider>技术栈</a-divider>
+    <div class="tech-grid">
+      <a-card v-for="tech in techStack" :key="tech.label" :bordered="false" hoverable class="tech-card">
+        <div class="tech-card-inner">
+          <component :is="tech.icon" class="tech-icon" />
+          <span class="tech-label">{{ tech.label }}</span>
+        </div>
+      </a-card>
     </div>
 
-    <p class="author">Made by <strong>achillis</strong></p>
+    <!-- Footer -->
+    <div class="footer">
+      <a-typography-text type="secondary">
+        Made with ❤️ by <strong>achillis</strong>
+      </a-typography-text>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .home {
-  max-width: 720px;
+  max-width: 800px;
   margin: 0 auto;
 }
 
+/* Hero */
 .hero {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 }
 
-.hero h1 {
-  font-size: 2.4rem;
-  font-weight: 700;
+.hero-title {
+  font-size: 2.8rem !important;
+  font-weight: 700 !important;
+  margin-bottom: 0.5rem !important;
   color: var(--text-primary);
-  margin: 0 0 0.3rem;
 }
 
 .hero .accent {
   color: var(--accent);
 }
 
-.hero .subtitle {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin: 0;
+.hero-subtitle {
+  font-size: 1.1rem !important;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+/* Feature Cards */
+.feature-card {
+  height: 100%;
 }
 
-@media (max-width: 560px) {
-  .grid { grid-template-columns: 1fr; }
-}
-
-.card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1.5rem;
-  transition: background 0.3s, border-color 0.3s;
-}
-
-.card-header {
+.card-icon-wrap {
+  height: 80px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.card-icon { font-size: 1.2rem; }
+.gradient-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+}
 
-.card-header h3 {
-  font-size: 1rem;
+.gradient-purple {
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+}
+
+.card-icon {
+  font-size: 2rem;
+  color: #fff;
+}
+
+.feature-card :deep(.ant-card-meta-title) {
+  font-size: 1.1rem;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0;
 }
 
-.card-desc {
-  font-size: 0.8rem;
+.feature-card :deep(.ant-card-meta-description) {
+  font-size: 0.82rem;
   color: var(--text-muted);
-  margin: 0 0 1rem;
 }
 
-.input-row { display: flex; gap: 0.5rem; }
-
-.input {
-  flex: 1;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  font-size: 0.85rem;
-  outline: none;
-  transition: border-color 0.15s;
+.card-content {
+  padding-top: 1rem;
 }
 
-.input:focus { border-color: var(--accent); }
-
-.btn-primary {
-  height: 36px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.btn-primary:hover { background: var(--accent-hover); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.result {
+.result-alert {
   margin-top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--bg-tertiary);
-  border-radius: 6px;
-  color: var(--accent);
-  font-size: 0.9rem;
-  font-weight: 500;
-  animation: fadeIn 0.25s ease;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.counter-display {
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--text-primary);
+/* Counter */
+.counter-content {
   text-align: center;
-  font-variant-numeric: tabular-nums;
-  margin: 0.25rem 0;
+}
+
+.counter-prefix {
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
 .counter-actions {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
+  margin-top: 1rem;
 }
 
-.btn-circle {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  font-size: 1.1rem;
-  cursor: pointer;
+/* Tech Grid */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 600px) {
+  .tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tech-card {
+  border-radius: 8px;
+  border: 1px solid var(--border) !important;
+  transition: all 0.2s;
+}
+
+.tech-card:hover {
+  border-color: var(--accent) !important;
+}
+
+.tech-card :deep(.ant-card-body) {
+  padding: 12px;
+}
+
+.tech-card-inner {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
+  gap: 6px;
 }
 
-.btn-circle:hover {
-  border-color: var(--accent);
-  background: var(--bg-hover);
-}
-
-.tech-tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.tag {
-  padding: 0.3rem 0.75rem;
-  border-radius: 20px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-
-.author {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  margin-top: 1.5rem;
-}
-
-.author strong {
+.tech-icon {
+  font-size: 1.5rem;
   color: var(--accent);
+}
+
+.tech-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.footer strong {
+  color: var(--accent);
+}
+
+.mb-6 {
+  margin-bottom: 1.5rem;
+}
+
+:deep(.ant-divider-inner-text) {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 </style>

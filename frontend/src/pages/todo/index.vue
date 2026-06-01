@@ -2,51 +2,70 @@
 import { ref, onMounted } from 'vue';
 import { todoApi } from '@/api';
 import type { Todo } from '@bindings/demo01/model';
+import { DeleteOutlined, EditOutlined } from '@ant-design/icons-vue';
 
-const todos = ref<Todo[]>([]);
-const newTitle = ref('');
+const dataSource = ref<Todo[]>([]);
 const loading = ref(false);
-const errorMsg = ref('');
-let errorTimer: ReturnType<typeof setTimeout> | null = null;
+const newTodo = ref('');
 
-const showError = (msg: string) => {
-  errorMsg.value = msg;
-  if (errorTimer) clearTimeout(errorTimer);
-  errorTimer = setTimeout(() => (errorMsg.value = ''), 4000);
-};
+const columns = [
+  {
+    title: '状态',
+    key: 'done',
+    width: 80,
+    align: 'center' as const,
+  },
+  {
+    title: '待办事项',
+    dataIndex: 'title',
+    key: 'title',
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'createdAt',
+    key: 'createdAt',
+    width: 180,
+    customRender: ({ text }: { text: string }) => {
+      return new Date(text).toLocaleString('zh-CN');
+    },
+  },
+  {
+    title: '操作',
+    key: 'action',
+    width: 100,
+    align: 'center' as const,
+  },
+];
 
 const fetchList = async () => {
   loading.value = true;
   try {
-    todos.value = await todoApi.list();
+    dataSource.value = await todoApi.list();
   } catch (err) {
-    showError((err as Error).message);
+    console.error('fetch todo failed:', err);
   } finally {
     loading.value = false;
   }
 };
 
 const addTodo = async () => {
-  const title = newTitle.value.trim();
-  if (!title) {
-    showError('请输入标题');
-    return;
-  }
+  const title = newTodo.value.trim();
+  if (!title) return;
   try {
     await todoApi.add(title);
-    newTitle.value = '';
+    newTodo.value = '';
     await fetchList();
   } catch (err) {
-    showError((err as Error).message);
+    console.error('add todo failed:', err);
   }
 };
 
-const toggleTodo = async (id: number) => {
+const toggleTodo = async (record: Todo) => {
   try {
-    await todoApi.toggle(id);
+    await todoApi.toggle(record.id);
     await fetchList();
   } catch (err) {
-    showError((err as Error).message);
+    console.error('toggle todo failed:', err);
   }
 };
 
@@ -55,12 +74,8 @@ const deleteTodo = async (id: number) => {
     await todoApi.delete(id);
     await fetchList();
   } catch (err) {
-    showError((err as Error).message);
+    console.error('delete todo failed:', err);
   }
-};
-
-const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') addTodo();
 };
 
 onMounted(fetchList);
@@ -68,160 +83,112 @@ onMounted(fetchList);
 
 <template>
   <div class="todo-page">
-    <h2>Todo List</h2>
-    <p class="subtitle">SQLite + GORM demo</p>
-
-    <div class="input-row">
-      <input
-        v-model="newTitle"
-        class="input"
+    <div class="todo-header">
+      <div>
+        <h2>Todo List</h2>
+        <p class="subtitle">SQLite + GORM demo</p>
+      </div>
+      <a-input-search
+        v-model:value="newTodo"
         placeholder="输入待办事项..."
-        @keydown="handleKeydown"
+        enter-button="添加"
+        size="large"
+        style="width: 320px"
+        @search="addTodo"
       />
-      <button class="btn-add" @click="addTodo">添加</button>
     </div>
 
-    <div v-if="errorMsg" class="error-bar">{{ errorMsg }}</div>
-
-    <div v-if="loading" class="loading">加载中...</div>
-
-    <ul v-else class="todo-list">
-      <li v-for="item in todos" :key="item.id" :class="{ done: item.done }">
-        <input
-          type="checkbox"
-          :checked="item.done"
-          class="checkbox"
-          @change="toggleTodo(item.id)"
-        />
-        <span class="title">{{ item.title }}</span>
-        <span class="time">{{ new Date(item.createdAt).toLocaleString() }}</span>
-        <button class="btn-del" @click="deleteTodo(item.id)">删除</button>
-      </li>
-    </ul>
-
-    <p v-if="!loading && todos.length === 0" class="empty">暂无数据，添加一条吧</p>
+    <a-table
+      :columns="columns"
+      :data-source="dataSource"
+      :loading="loading"
+      :pagination="{ pageSize: 10, showSizeChanger: false }"
+      row-key="id"
+      size="middle"
+    >
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.key === 'done'">
+          <a-tag :color="(record as Todo).done ? 'green' : 'default'">
+            {{ (record as Todo).done ? '已完成' : '待完成' }}
+          </a-tag>
+        </template>
+        <template v-if="column.key === 'title'">
+          <span :class="{ 'line-through': (record as Todo).done }">
+            {{ (record as Todo).title }}
+          </span>
+        </template>
+        <template v-if="column.key === 'action'">
+          <a-space>
+            <a-button type="text" size="small" @click="toggleTodo(record as Todo)">
+              <template #icon>
+                <EditOutlined />
+              </template>
+              {{ (record as Todo).done ? '撤销' : '完成' }}
+            </a-button>
+            <a-popconfirm title="确定删除这条待办吗？" @confirm="deleteTodo((record as Todo).id)">
+              <a-button type="text" danger size="small">
+                <template #icon>
+                  <DeleteOutlined />
+                </template>
+              </a-button>
+            </a-popconfirm>
+          </a-space>
+        </template>
+      </template>
+    </a-table>
   </div>
 </template>
 
 <style scoped>
 .todo-page {
-  max-width: 640px;
+  max-width: 800px;
   margin: 0 auto;
 }
 
-h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.todo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem;
+}
 
 .subtitle {
   color: var(--text-muted);
   font-size: 0.85rem;
-  margin-bottom: 1.5rem;
+  margin: 0;
 }
 
-.input-row {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.input {
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  outline: none;
-  height: 36px;
-  padding: 0 12px;
-  color: var(--text-primary);
-  background-color: var(--bg-secondary);
-  font-size: 0.9rem;
-  transition: border-color 0.15s;
-}
-
-.input:focus { border-color: var(--accent); }
-
-.btn-add {
-  height: 36px;
-  padding: 0 16px;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--accent);
-  color: #fff;
-  font-size: 0.9rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-
-.btn-add:hover { background-color: var(--accent-hover); }
-
-.error-bar {
-  padding: 0.6rem 0.75rem;
-  margin-bottom: 1rem;
-  background: var(--danger-bg);
-  border: 1px solid var(--danger);
-  border-radius: 6px;
-  color: var(--danger);
-  font-size: 0.85rem;
-  animation: fadeIn 0.25s ease;
-}
-
-.loading,
-.empty {
-  text-align: center;
-  color: var(--text-muted);
-  padding: 2rem 0;
-}
-
-.todo-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.todo-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  background-color: var(--bg-secondary);
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  transition: background 0.3s, border-color 0.3s;
-}
-
-.todo-list li.done .title {
+.line-through {
   text-decoration: line-through;
   color: var(--text-muted);
 }
 
-.checkbox {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  accent-color: var(--accent);
+:deep(.ant-table) {
+  background: var(--bg-secondary);
 }
 
-.title { flex: 1; font-size: 0.9rem; }
+:deep(.ant-table-thead > tr > th) {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+}
 
-.time {
-  font-size: 0.75rem;
+:deep(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid var(--border);
+}
+
+:deep(.ant-table-tbody > tr:hover > td) {
+  background: var(--bg-hover) !important;
+}
+
+:deep(.ant-table-empty .ant-table-cell) {
   color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.btn-del {
-  padding: 4px 10px;
-  border: none;
-  border-radius: 4px;
-  background-color: transparent;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-del:hover {
-  background-color: var(--danger-bg);
-  color: var(--danger);
 }
 </style>

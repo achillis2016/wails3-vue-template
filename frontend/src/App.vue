@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { Events } from '@wailsio/runtime';
+import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
 import { useThemeStore } from './stores/theme';
+import zhCN from 'ant-design-vue/es/locale/zh_CN';
 
 const theme = useThemeStore();
+const router = useRouter();
+const menuKey = computed(() => router.currentRoute.value.path);
+
+// 关闭确认
 const showCloseDialog = ref(false);
 
 onMounted(() => {
@@ -13,6 +20,7 @@ onMounted(() => {
 });
 
 const handleConfirmClose = () => {
+  showCloseDialog.value = false;
   Events.Emit('close-confirmed', '');
 };
 
@@ -22,40 +30,57 @@ const handleCancelClose = () => {
 </script>
 
 <template>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="logo-area">
-        <img src="/wails.png" class="logo" alt="Wails logo" />
-        <span class="app-name">demo01</span>
-        <button class="theme-btn" :title="theme.isDark ? '切换日间模式' : '切换夜间模式'" @click="theme.toggle">
-          {{ theme.isDark ? '☀️' : '🌙' }}
-        </button>
-      </div>
-      <nav class="nav">
-        <router-link to="/">Home</router-link>
-        <router-link to="/todo">Todo</router-link>
-        <router-link to="/edit">Edit</router-link>
-        <router-link to="/about">About</router-link>
-        <router-link to="/notify">Notify</router-link>
-      </nav>
-    </aside>
-    <main class="main">
-      <router-view />
-    </main>
+  <a-config-provider :locale="zhCN" :theme="{ token: { colorBgContainer: 'var(--bg-secondary)', colorText: 'var(--text-primary)', colorBorder: 'var(--border)', colorPrimary: '#3b82f6' } }">
+    <a-layout class="layout">
+      <a-layout-sider :width="200" :theme="theme.isDark ? 'dark' : 'light'" class="sidebar">
+        <div class="logo-area">
+          <img src="/wails.png" class="logo" alt="Wails logo" />
+          <span class="app-name">demo01</span>
+          <a-tooltip :title="theme.isDark ? '切换日间模式' : '切换夜间模式'">
+            <a-button type="text" size="small" class="theme-btn" @click="theme.toggle">
+              {{ theme.isDark ? '☀️' : '🌙' }}
+            </a-button>
+          </a-tooltip>
+        </div>
+        <a-menu v-model:selectedKeys="menuKey" mode="inline" class="nav">
+          <a-menu-item key="/">
+            <router-link to="/">Home</router-link>
+          </a-menu-item>
+          <a-menu-item key="/todo">
+            <router-link to="/todo">Todo</router-link>
+          </a-menu-item>
+          <a-menu-item key="/edit">
+            <router-link to="/edit">Edit</router-link>
+          </a-menu-item>
+          <a-menu-item key="/notify">
+            <router-link to="/notify">Notify</router-link>
+          </a-menu-item>
+          <a-menu-item key="/about">
+            <router-link to="/about">About</router-link>
+          </a-menu-item>
+        </a-menu>
+      </a-layout-sider>
+
+      <a-layout-content class="main">
+        <router-view />
+      </a-layout-content>
+    </a-layout>
 
     <!-- 关闭确认对话框 -->
-    <Teleport to="body">
-      <div v-if="showCloseDialog" class="overlay" @click.self="handleCancelClose">
-        <div class="dialog">
-          <p class="dialog-msg">确定要退出程序吗？</p>
-          <div class="dialog-actions">
-            <button class="btn-cancel" @click="handleCancelClose">取消</button>
-            <button class="btn-confirm" @click="handleConfirmClose">确定</button>
-          </div>
-        </div>
+    <a-modal
+      v-model:open="showCloseDialog"
+      title="退出确认"
+      ok-text="确定"
+      cancel-text="取消"
+      @ok="handleConfirmClose"
+      @cancel="handleCancelClose"
+    >
+      <div class="flex items-center gap-2">
+        <ExclamationCircleOutlined style="color: #faad14; font-size: 22px" />
+        <span>确定要退出程序吗？</span>
       </div>
-    </Teleport>
-  </div>
+    </a-modal>
+  </a-config-provider>
 </template>
 
 <style>
@@ -83,24 +108,21 @@ body {
 }
 
 .sidebar {
-  width: 200px;
-  min-width: 200px;
-  background-color: var(--bg-secondary);
-  padding: 1.5rem 0;
-  display: flex;
-  flex-direction: column;
+  background-color: var(--bg-secondary) !important;
   border-right: 1px solid var(--border);
-  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.sidebar .ant-layout-sider-children {
+  background-color: var(--bg-secondary) !important;
 }
 
 .logo-area {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 1rem 1.25rem;
+  padding: 1rem 1rem 0.75rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 1rem;
-  transition: border-color 0.3s;
+  margin-bottom: 0.5rem;
 }
 
 .logo {
@@ -115,115 +137,35 @@ body {
 }
 
 .theme-btn {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 0.85rem;
-  transition: border-color 0.3s;
 }
 
-.theme-btn:hover {
-  border-color: var(--accent);
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0 0.75rem;
-}
-
-.nav a {
-  display: block;
-  padding: 0.6rem 0.75rem;
-  color: var(--text-secondary);
-  text-decoration: none;
+.nav .ant-menu-item {
+  margin: 2px 8px;
   border-radius: 6px;
+}
+
+.nav .ant-menu-item a {
+  color: var(--text-secondary);
   font-size: 0.9rem;
-  transition: all 0.15s;
 }
 
-.nav a:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-primary);
+.nav .ant-menu-item-selected {
+  background-color: var(--accent-light) !important;
 }
 
-.nav a.router-link-exact-active {
-  background-color: var(--accent-light);
-  color: var(--accent);
+.nav .ant-menu-item-selected a {
+  color: var(--accent) !important;
+}
+
+.nav .ant-menu-item:hover {
+  background-color: var(--bg-hover) !important;
 }
 
 .main {
   flex: 1;
   overflow-y: auto;
   padding: 2rem;
-}
-
-/* ── Close confirm dialog ── */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.dialog {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1.5rem 2rem;
-  min-width: 300px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-.dialog-msg {
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  margin: 0 0 1.25rem;
-  text-align: center;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.btn-cancel,
-.btn-confirm {
-  padding: 0.5rem 1.5rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.btn-cancel {
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
-}
-
-.btn-cancel:hover {
-  background: var(--bg-hover);
-}
-
-.btn-confirm {
-  background: var(--accent);
-  color: #fff;
-}
-
-.btn-confirm:hover {
-  background: var(--accent-hover);
+  background-color: var(--bg-primary) !important;
 }
 </style>

@@ -17,4 +17,7 @@ export default defineConfig({
     port: 9245,
     strictPort: true,
   },
+  build: {
+    chunkSizeWarningLimit: 2000,
+  },
 });
